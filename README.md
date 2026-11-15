@@ -55,11 +55,46 @@ nbstripout --install             # run once per clone
 
 ## Getting the data
 
-Image data is not stored in this repository (too large for GitHub).
+Image data is not stored in this repository (too large for GitHub). It is downloaded
+automatically from Kaggle using the
+[Face Recognition Dataset](https://www.kaggle.com/datasets/vasukipatel/face-recognition-dataset).
 
-1. Download the dataset from Kaggle: <link to be confirmed>
-2. Place it in `data/raw/` following the layout described in
-   `notebooks/01_data_preparation.ipynb`.
+### 1. Set up your Kaggle API token (one time per computer)
+
+1. Create a free account at [kaggle.com](https://www.kaggle.com).
+2. Go to **Settings → API → Create New Token** and copy the token.
+3. Save it to a file in your home folder (**not** inside this repo):
+
+   **Mac**: with the token copied to your clipboard, run:
+   ```bash
+   mkdir -p ~/.kaggle
+   pbpaste > ~/.kaggle/access_token
+   chmod 600 ~/.kaggle/access_token
+   ```
+
+   **Linux**
+   ```bash
+   mkdir -p ~/.kaggle
+   echo "PASTE_YOUR_TOKEN_HERE" > ~/.kaggle/access_token
+   chmod 600 ~/.kaggle/access_token
+   ```
+
+   **Windows:** save the token as a plain text file at
+   `C:\Users\<your-username>\.kaggle\access_token`.
+
+   Each team member uses their **own** token. Never commit a token to the repo.
+
+### 2. Download the dataset
+
+With your virtual environment active:
+
+```bash
+pip install -r requirements.txt
+python prep_dataset.py
+```
+
+The first run downloads the dataset (about 730 MB) to the local Kaggle cache at
+`~/.cache/kagglehub/`. Later runs reuse the cache instead of downloading again.
 
 ## How to run
 
