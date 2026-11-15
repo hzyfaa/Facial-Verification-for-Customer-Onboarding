@@ -1,0 +1,43 @@
+# --- Data (too large for GitHub) ---
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+*.zip
+*.tar
+*.tar.gz
+*.rec
+*.idx
+*.lst
+
+# --- Model weights / large artifacts ---
+*.pt
+*.pth
+*.ckpt
+*.joblib
+*.pkl
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# --- Environments ---
+.venv/
+venv/
+env/
+.conda/
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+
+# --- Secrets (Kaggle API key etc.) ---
+kaggle.json
+.env
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

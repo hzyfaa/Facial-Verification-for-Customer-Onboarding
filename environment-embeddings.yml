@@ -1,0 +1,23 @@
+# Environment for feature extraction (notebook 02).
+# Works on Mac (Apple Silicon / Intel), Linux and Windows.
+#   conda env create -f environment-embeddings.yml
+#   conda activate faceverif-emb
+#
+# Windows/Linux users with an NVIDIA GPU: after creating the env, run
+#   pip install torch==2.2.2 torchvision==0.17.2 --index-url https://download.pytorch.org/whl/cu121 --force-reinstall
+# to get the CUDA-enabled build. Mac users need nothing extra.
+name: faceverif-emb
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  - pip:
+      - torch==2.2.2
+      - torchvision==0.17.2
+      - facenet-pytorch==2.6.0
+      - numpy>=1.24,<2.0
+      - pandas
+      - scikit-learn
+      - tqdm
+      - jupyter
