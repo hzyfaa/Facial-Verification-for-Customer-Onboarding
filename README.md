@@ -11,7 +11,7 @@ against an existing photo during KYC onboarding.
 |---|---|
 | Huzayfa Abid | TBD |
 | Dylan Bowersock | TBD |
-| Varsy Gevorkyan | TBD |
+| Varsy Gevorkyan | Data: dataset sourcing, cleaning, EDA |
 | Eric Godin | TBD |
 | Zainulabdeen Jelani | TBD |
 
@@ -86,23 +86,23 @@ automatically from Kaggle using the
 
 ### 2. Download the dataset
 
-With your virtual environment active:
+From the repository root, with your virtual environment active:
 
 ```bash
-pip install -r requirements.txt
-python prep_dataset.py
+python -m src.data_preparation
 ```
 
-The first run downloads the dataset (about 730 MB) to the local Kaggle cache at
-`~/.cache/kagglehub/`. Later runs reuse the cache instead of downloading again.
+The first run downloads the dataset (about 730 MB) into
+`data/raw/face-recognition-dataset/`. Later runs reuse that copy instead of downloading again.
+The cleaned dataset is saved to `data/processed/faces_clean.csv`.
 
 ## How to run
 
-Run the notebooks in the following order:
+Run these steps in the following order (from the repository root):
 
-| Notebook | Purpose |
+| Step | Purpose |
 |---|---|
-| `01_data_preparation.ipynb` | Inspect, clean, and split identities |
+| `python -m src.data_preparation` | Download the dataset, remove duplicates, check crops, save `data/processed/faces_clean.csv` |
 | `02_feature_extraction.ipynb` | Compute 512-d embeddings (slow step; results cached) |
 | `03_pair_construction.ipynb` | Build balanced matching / non-matching pairs |
 | `04_model_training_tuning.ipynb` | Train and tune all models on train/val |
