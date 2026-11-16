@@ -12,3 +12,6 @@ tqdm
 jupyter
 pytest
 nbstripout
+kagglehub>=1.0
+pillow
+imagehash
