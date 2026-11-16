@@ -1,7 +1,6 @@
-# Core analysis environment: used by notebooks 03-05.
-# Colab already includes all of these
-
-# For local users: pip install -r requirements.txt
+# Core environment: data preparation, pair construction, model training, evaluation.
+# Install with: pip install -r requirements.txt
+# On Colab, run the same command once per session (not every package is preinstalled).
 
 numpy>=1.24,<2.0
 pandas>=2.0
