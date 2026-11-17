@@ -1,9 +1,5 @@
 # --- Data (too large for GitHub) ---
-data/raw/*
-data/processed/*
-!data/raw/.gitkeep
-!data/processed/.gitkeep
-data/interim/
+data
 *.zip
 *.tar
 *.tar.gz

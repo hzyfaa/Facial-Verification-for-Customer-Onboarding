@@ -21,6 +21,7 @@ against an existing photo during KYC onboarding.
 .
 ├── data/
 │   ├── raw/            # Original downloaded images (NOT committed — see below)
+│   ├── interim/        # Dataset index and duplicate reports from data prep (NOT committed)
 │   ├── processed/      # Cleaned / cropped images (NOT committed)
 │   └── embeddings/     # Saved embeddings + pair files (small; may be committed)
 ├── notebooks/          # Numbered notebooks that run the workflow in order
@@ -41,7 +42,7 @@ There are two environments:
 
 | Environment | Used for | Install |
 |---|---|---|
-| `requirements.txt` | Pair construction, model training, evaluation (everyone) | Colab: already installed. Locally: `pip install -r requirements.txt` |
+| `requirements.txt` | Pair construction, model training, evaluation (everyone) | `pip install -r requirements.txt` (on Colab, once per session) |
 | `environment-embeddings.yml` | Feature extraction only (one person runs it once) | `conda env create -f environment-embeddings.yml` |
 
 ```bash
@@ -57,7 +58,7 @@ nbstripout --install             # run once per clone
 
 Image data is not stored in this repository (too large for GitHub). It is downloaded
 automatically from Kaggle using the
-[Face Recognition Dataset](https://www.kaggle.com/datasets/vasukipatel/face-recognition-dataset).
+[CASIA-WebFace dataset](https://www.kaggle.com/datasets/debarghamitraroy/casia-webface).
 
 ### 1. Set up your Kaggle API token (one time per computer)
 
@@ -92,9 +93,11 @@ From the repository root, with your virtual environment active:
 python -m src.data_preparation
 ```
 
-The first run downloads the dataset (about 730 MB) into
-`data/raw/face-recognition-dataset/`. Later runs reuse that copy instead of downloading again.
-The cleaned dataset is saved to `data/processed/faces_clean.csv`.
+The first run downloads the dataset into `data/raw/casia-webface/` and indexes it, which takes a while. Later runs reuse that copy instead of downloading again.
+
+A subset of 1000 people x 20 images (chosen with `RANDOM_SEED`) is extracted to
+`data/processed/casia_subset/`, and the cleaned dataset is saved to `data/processed/faces_clean.csv`.
+The crops are 112x112, so they are resized to 160x160 at the embedding step.
 
 ## How to run
 
@@ -102,7 +105,7 @@ Run these steps in the following order (from the repository root):
 
 | Step | Purpose |
 |---|---|
-| `python -m src.data_preparation` | Download the dataset, remove duplicates, check crops, save `data/processed/faces_clean.csv` |
+| `python -m src.data_preparation` | Download the dataset, extract the subset, remove duplicates, check crops, split identities (train/val/test), save `data/processed/faces_clean.csv` |
 | `02_feature_extraction.ipynb` | Compute 512-d embeddings (slow step; results cached) |
 | `03_pair_construction.ipynb` | Build balanced matching / non-matching pairs |
 | `04_model_training_tuning.ipynb` | Train and tune all models on train/val |
