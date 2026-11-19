@@ -15,10 +15,10 @@ Uses a frozen InceptionResNetV1 pretrained on VGGFace2 (facenet-pytorch).
 import numpy as np
 import pandas as pd
 import torch
-from facenet_pytorch import fixed_image_standardization
+from facenet_pytorch import InceptionResnetV1, fixed_image_standardization
 from PIL import Image
 from torch.utils.data import Dataset
-from src.config import FACES_CSV, IMAGE_SIZE, ROOT_DIR
+from src.config import FACES_CSV, IMAGE_SIZE, PRETRAINED_WEIGHTS, ROOT_DIR
 
 def load_faces() -> pd.DataFrame:
     """Read faces_clean.csv: one row per image, in the order the embeddings will be saved."""
@@ -80,6 +80,28 @@ class FaceImages(Dataset):
 
     def __getitem__(self, index: int) -> torch.Tensor:
         return prepare_image(self.paths[index])
+
+def load_model(device: torch.device) -> InceptionResnetV1:
+    """
+    Load frozen pretrained face network, for constructing embeddings.
+
+    - pretrained=PRETRAINED_WEIGHTS downloads the learned weights on first use (cached afterwards).
+    - eval() switches off training-only behaviour, so the same image
+      always gives the same embedding.
+    - requires_grad_(False) freezes every weight: the network is a fixed feature extractor,
+      and all learning happens later in the classifiers.
+
+    Input:
+        device: where to run the network (using src.device.get_device())
+
+    Returns:
+        the network, ready to embed batches of prepared images
+    """
+
+    model = InceptionResnetV1(pretrained=PRETRAINED_WEIGHTS).eval().to(device)
+    model.requires_grad_(False)
+
+    return model
 
 def main():
     """Embed every image in faces_clean.csv and save the result."""
