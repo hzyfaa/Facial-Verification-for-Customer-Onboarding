@@ -18,6 +18,12 @@ RESULTS_DIR = ROOT_DIR / "results"
 FIGURES_DIR = RESULTS_DIR / "figures"
 METRICS_DIR = RESULTS_DIR / "metrics"
 
+# --- files passed between pipeline steps ---
+# written by data preparation
+FACES_CSV = PROCESSED_DIR / "faces_clean.csv"
+# written by feature extraction
+EMBEDDINGS_FILE = EMBEDDINGS_DIR / "embeddings.npy"
+
 # One seed for everything (splits, pair sampling, models)
 RANDOM_SEED = 42
 
@@ -28,5 +34,13 @@ TRAIN_FRAC, VAL_FRAC, TEST_FRAC = 0.70, 0.15, 0.15
 N_IDENTITIES = 1000
 IMAGES_PER_IDENTITY = 20
 
-IMAGE_SIZE = 160  # InceptionResNetV1 expects 160x160 face crops
+# face images and embeddings
+IMAGE_SIZE = 160  # InceptionResNetV1 expects 160x160, but CASIA crops are 112x112 and are resized when embedding
 EMBEDDING_DIM = 512
+
+# pretrained weights for the frozen feature extractor.
+# * Must stay "vggface2"
+PRETRAINED_WEIGHTS = "vggface2"
+
+# images embedded at a time (lower it if you run out of memory).
+EMBEDDING_BATCH_SIZE = 64
