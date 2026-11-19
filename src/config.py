@@ -1,6 +1,8 @@
-"""Central configuration: paths and constants shared by every notebook.
+"""
+Central configuration: paths and constants shared by every notebook.
 
-everyone uses the same splits, random seed, and folder locations, which keeps results reproducible.
+Everyone uses the same splits, random seed, and folder locations,
+which keeps results reproducible.
 """
 
 from pathlib import Path
@@ -35,7 +37,9 @@ N_IDENTITIES = 1000
 IMAGES_PER_IDENTITY = 20
 
 # face images and embeddings
-IMAGE_SIZE = 160  # InceptionResNetV1 expects 160x160, but CASIA crops are 112x112 and are resized when embedding
+# InceptionResNetV1 expects 160x160
+# CASIA crops are 112x112 and are resized when embedding
+IMAGE_SIZE = 160
 EMBEDDING_DIM = 512
 
 # pretrained weights for the frozen feature extractor.
