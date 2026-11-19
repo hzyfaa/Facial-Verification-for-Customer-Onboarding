@@ -21,3 +21,4 @@ dependencies:
       - scikit-learn
       - tqdm
       - jupyter
+      - matplotlib>=3.7
