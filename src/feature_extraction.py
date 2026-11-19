@@ -12,13 +12,26 @@ Output: data/embeddings/embeddings.npy    (one row per CSV row, same order)
 Uses a frozen InceptionResNetV1 pretrained on VGGFace2 (facenet-pytorch).
 """
 
+import time
+
 import numpy as np
 import pandas as pd
 import torch
 from facenet_pytorch import InceptionResnetV1, fixed_image_standardization
 from PIL import Image
-from torch.utils.data import Dataset
-from src.config import FACES_CSV, IMAGE_SIZE, PRETRAINED_WEIGHTS, ROOT_DIR
+from torch.utils.data import DataLoader, Dataset
+from tqdm import tqdm
+
+from src.config import (
+    EMBEDDING_BATCH_SIZE,
+    EMBEDDING_DIM,
+    EMBEDDINGS_FILE,
+    FACES_CSV,
+    IMAGE_SIZE,
+    PRETRAINED_WEIGHTS,
+    ROOT_DIR,
+)
+from src.device import get_device
 
 def load_faces() -> pd.DataFrame:
     """Read faces_clean.csv: one row per image, in the order the embeddings will be saved."""
@@ -103,9 +116,64 @@ def load_model(device: torch.device) -> InceptionResnetV1:
 
     return model
 
+def embed_images(
+    model: InceptionResnetV1,
+    faces: pd.DataFrame,
+    device: torch.device,
+    batch_size: int = EMBEDDING_BATCH_SIZE,
+) -> np.ndarray:
+    """
+    Embed every image in faces, in row order.
+    - DataLoader + FaceImages loads and prepares a batch of images at a time.
+    - shuffle=False keeps CSV order and the frozen network embeds the batch
+    - The results are collected in CPU memory.
+
+    Input:
+        model: network from load_model()
+        faces: rows of faces_clean.csv to embed (use slice for quick tests)
+        device: the device the model is on
+        batch_size: images per batch
+
+    Returns:
+        array of shape: (len(faces), EMBEDDING_DIM), float32
+            , where [row i] is the embedding of faces [row i]
+    """
+    loader = DataLoader(FaceImages(faces), batch_size=batch_size, shuffle=False)
+
+    batches = []
+    # skip the gradient bookkeeping used for training
+    with torch.no_grad():
+        for images in tqdm(loader, desc="Embedding", unit="batch"):
+            batches.append(model(images.to(device)).cpu().numpy())
+
+    return np.concatenate(batches).astype(np.float32)
+
+
+def save_embeddings(embeddings: np.ndarray, faces: pd.DataFrame) -> None:
+    """Save embeddings to EMBEDDINGS_FILE, after checking there is exactly one row per CSV row."""
+    expected = (len(faces), EMBEDDING_DIM)
+
+    if embeddings.shape != expected:
+        raise ValueError(f"Expected embeddings of shape {expected}, got {embeddings.shape}")
+
+    EMBEDDINGS_FILE.parent.mkdir(parents=True, exist_ok=True)
+
+    np.save(EMBEDDINGS_FILE, embeddings)
+
 def main():
-    """Embed every image in faces_clean.csv and save the result."""
-    raise NotImplementedError("Embedding extraction is not implemented yet.")
+    """Embed every image in faces_clean.csv and save the result to EMBEDDINGS_FILE."""
+    device = get_device()
+    faces = load_faces()
+    print(f"Embedding {len(faces)} images on {device}")
+
+    model = load_model(device)
+    start = time.perf_counter()
+    embeddings = embed_images(model, faces, device)
+    minutes = (time.perf_counter() - start) / 60
+
+    save_embeddings(embeddings, faces)
+
+    print(f"Done in {minutes:.1f} min: saved {embeddings.shape} to {EMBEDDINGS_FILE.relative_to(ROOT_DIR)}")
 
 if __name__ == "__main__":
     main()
