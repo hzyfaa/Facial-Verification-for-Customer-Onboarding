@@ -38,6 +38,7 @@ def load_faces() -> pd.DataFrame:
         )
     return pd.read_csv(FACES_CSV)
 
+
 def same_person_pairs(
     split_faces: pd.DataFrame, n_pairs: int, rng: np.random.Generator
 ) -> pd.DataFrame:
@@ -79,9 +80,62 @@ def same_person_pairs(
     pairs = np.array(candidates)[picks]
     return pd.DataFrame({"idx_a": pairs[:, 0], "idx_b": pairs[:, 1], "same": 1})
 
+
+def different_person_pairs(
+    split_faces: pd.DataFrame, n_pairs: int, rng: np.random.Generator
+) -> pd.DataFrame:
+    """
+    Sample different-person pairs from one split.
+
+    Two images are drawn at random. We keep the draw only if they show two
+    different people and the pair hasn't been drawn before.
+    This repeats until n_pairs pairs are collected.
+    Every image in the split is equally likely to be drawn.
+
+    Input:
+        - split_faces: rows of faces_clean.csv for one split, keeping the CSV's
+            row numbers as the index
+        - n_pairs: number of pairs to draw
+        - rng: seeded random number generator
+
+    Returns:
+        DataFrame with columns idx_a, idx_b, same (always 0), where idx_a < idx_b
+    """
+    rows = split_faces.index.to_numpy()
+    labels = split_faces["label"].to_numpy()
+
+    # all pairs in the split minus same-person ones
+    n_images = len(rows)
+    n_same = sum(k * (k - 1) // 2 for k in split_faces["label"].value_counts())
+    n_possible = n_images * (n_images - 1) // 2 - n_same
+    if n_pairs > n_possible:
+        raise ValueError(
+            f"Asked for {n_pairs} different-person pairs, only {n_possible} exist"
+        )
+    # kept in the order drawn, so results are reproducible
+    pairs = []
+    # fast check for pairs already drawn
+    seen = set()
+    while len(pairs) < n_pairs:
+        a, b = rng.integers(n_images, size=2)
+        # same person or the same image, so skip
+        if labels[a] == labels[b]:
+            continue
+        pair = (min(rows[a], rows[b]), max(rows[a], rows[b]))
+        # already drawn, so skip
+        if pair in seen:
+            continue
+        seen.add(pair)
+        pairs.append(pair)
+
+    pairs = np.array(pairs)
+    return pd.DataFrame({"idx_a": pairs[:, 0], "idx_b": pairs[:, 1], "same": 0})
+
+
 def main():
     """Build pairs for every split and save them to PAIRS_FILES."""
     raise NotImplementedError("Pair construction not implemented yet.")
+
 
 if __name__ == "__main__":
     main()
