@@ -22,7 +22,7 @@ import itertools
 import numpy as np
 import pandas as pd
 
-from src.config import FACES_CSV, ROOT_DIR
+from src.config import FACES_CSV, ROOT_DIR, N_PAIRS, PAIRS_FILES, RANDOM_SEED, SPLITS
 
 def load_faces() -> pd.DataFrame:
     """
@@ -132,9 +132,64 @@ def different_person_pairs(
     return pd.DataFrame({"idx_a": pairs[:, 0], "idx_b": pairs[:, 1], "same": 0})
 
 
+def build_split_pairs(
+    split_faces: pd.DataFrame, n_pairs: int, rng: np.random.Generator
+) -> pd.DataFrame:
+    """
+    Build one split's pairs: half same-person, half different-person
+
+    The rows are shuffled so same-person and different-person pairs are mixed.
+    Otherwise all 1s would come before all 0s, and any tool that splits rows in
+    order (mainly, scikit-learn's KFold, which doesn't shuffle by default) would
+    get folds containing only one kind of pair.
+
+    Input:
+        - split_faces: rows of faces_clean.csv for one split, keeping the CSV's
+            row numbers as the index
+        - n_pairs: total number of pairs (must be even)
+        - rng: seeded random number generator
+
+    Returns:
+        DataFrame with columns idx_a, idx_b, same
+    """
+    if n_pairs % 2:
+        raise ValueError(f"n_pairs must be even for a 50/50 split. Got {n_pairs} instead.")
+
+    half = n_pairs // 2
+    pairs = pd.concat(
+        [
+            same_person_pairs(split_faces, half, rng),
+            different_person_pairs(split_faces, half, rng),
+        ],
+        ignore_index=True,
+    )
+    # 'frac=1' takes 100% of the rows in random order
+    # we use random_state=rng to shuffle using our seeded generator
+    # reset_index(drop=True) renumbers them after the shuffle
+    return pairs.sample(frac=1, random_state=rng).reset_index(drop=True)
+
+
 def main():
     """Build pairs for every split and save them to PAIRS_FILES."""
-    raise NotImplementedError("Pair construction not implemented yet.")
+
+    faces = load_faces()
+    # one independent random generator per split, all derived from RANDOM_SEED,
+    # so changing one split's pair count doesn't change the other splits' pairs
+    rngs = np.random.default_rng(RANDOM_SEED).spawn(len(SPLITS))
+
+    for split, rng in zip(SPLITS, rngs):
+        split_faces = faces[faces["split"] == split]
+        pairs = build_split_pairs(split_faces, N_PAIRS[split], rng)
+
+        path = PAIRS_FILES[split]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        pairs.to_csv(path, index=False)
+
+        n_same = int(pairs["same"].sum())
+        print(
+            f"{split}: {len(pairs)} pairs ({n_same} same-person) "
+            f"saved to {path.relative_to(ROOT_DIR)}"
+        )
 
 
 if __name__ == "__main__":
