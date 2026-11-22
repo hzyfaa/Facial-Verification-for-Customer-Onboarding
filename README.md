@@ -9,7 +9,7 @@ against an existing photo during KYC onboarding.
 
 | Member | Role / Main responsibilities |
 |---|---|
-| Huzayfa Abid | TBD |
+| Huzayfa Abid | Repo setup, feature extraction, pair construction, SVM |
 | Dylan Bowersock | TBD |
 | Varsy Gevorkyan | Data: dataset sourcing, cleaning, EDA |
 | Eric Godin | TBD |
@@ -19,19 +19,20 @@ against an existing photo during KYC onboarding.
 
 ```
 .
-├── data/
-│   ├── raw/            # Original downloaded images (NOT committed — see below)
-│   ├── interim/        # Dataset index and duplicate reports from data prep (NOT committed)
-│   ├── processed/      # Cleaned / cropped images (NOT committed)
-│   └── embeddings/     # Saved embeddings + pair files (small; may be committed)
-├── notebooks/          # Numbered notebooks that run the workflow in order
-├── src/                # Reusable Python modules imported by the notebooks
-├── tests/              # Quick sanity tests (e.g., no identity leakage between splits)
+├── data/               # NOT committed (too large for GitHub, see "Getting the data")
+│   ├── raw/            # Original CASIA-WebFace download
+│   ├── interim/        # Dataset index and duplicate reports from data prep
+│   ├── processed/      # faces_clean.csv and the 1,000-person image subset
+│   └── embeddings/     # embeddings.npy and pairs_{train,val,test}.csv
+├── notebooks/          # One notebook per step that explains it and checks its output
+├── src/                # Pipeline code, one module per step (run with python -m src.<module>)
+├── tests/              # Automated checks
 ├── results/
 │   ├── figures/        # ROC curves, confusion matrices, threshold plots
 │   └── metrics/        # CSV/JSON tables of final results
 ├── reports/            # Proposal, final group report, reflections (PDFs)
 ├── docs/               # Meeting notes, decisions log, task distribution
+├── environment-embeddings.yml
 ├── requirements.txt
 └── README.md
 ```
@@ -42,8 +43,8 @@ There are two environments:
 
 | Environment | Used for | Install |
 |---|---|---|
-| `requirements.txt` | Pair construction, model training, evaluation (everyone) | `pip install -r requirements.txt` (on Colab, once per session) |
-| `environment-embeddings.yml` | Feature extraction only (one person runs it once) | `conda env create -f environment-embeddings.yml` |
+| `requirements.txt` (`.venv`) | Data preparation, pair construction, model training, evaluation (everyone) | `pip install -r requirements.txt` (on Colab, once per session) |
+| `environment-embeddings.yml` (`faceverif-emb`) | Feature extraction (only needed to rerun it) | see below |
 
 ```bash
 git clone https://github.com/hzyfaa/Facial-Verification-for-Customer-Onboarding.git
@@ -53,6 +54,27 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 nbstripout --install             # run once per clone
 ```
+
+`nbstripout --install` removes notebook outputs automatically when you commit,
+so personal paths and large outputs never reach the repo.
+
+### Feature extraction environment (only to rerun feature extraction)
+
+Feature extraction needs PyTorch and facenet-pytorch, which require specific older package
+versions, so they live in a separate conda environment:
+
+```bash
+conda env create -f environment-embeddings.yml
+conda activate faceverif-emb
+python -m ipykernel install --user --name faceverif-emb --display-name "Python (faceverif-emb)"
+conda deactivate
+```
+
+The `ipykernel` line makes the environment selectable as a notebook kernel.
+
+**Notebook kernels:** `02_feature_extraction.ipynb` uses **Python (faceverif-emb)**.
+Every other notebook uses **`.venv`**. If a notebook says `No module named 'torch'`,
+the wrong kernel is selected. Don't install torch into `.venv`.
 
 ## Getting the data
 
@@ -101,22 +123,35 @@ The crops are 112x112, so they are resized to 160x160 at the embedding step.
 
 ## How to run
 
-Run these steps in the following order (from the repository root):
+Run these steps in order, from the repository root. Each step reads the previous step's output.
 
-| Step | Purpose |
-|---|---|
-| `python -m src.data_preparation` | Download the dataset, extract the subset, remove duplicates, check crops, split identities (train/val/test), save `data/processed/faces_clean.csv` |
-| `02_feature_extraction.ipynb` | Compute 512-d embeddings (slow step; results cached) |
-| `03_pair_construction.ipynb` | Build balanced matching / non-matching pairs |
-| `04_model_training_tuning.ipynb` | Train and tune all models on train/val |
-| `05_evaluation.ipynb` | Final test-set evaluation, thresholds, figures |
+| Step | Command | Environment | Output |
+|---|---|---|---|
+| 1. Data preparation | `python -m src.data_preparation` | `.venv` | `data/processed/faces_clean.csv` + image subset |
+| 2. Feature extraction | `python -m src.feature_extraction` | `faceverif-emb` | `data/embeddings/embeddings.npy` |
+| 3. Pair construction | `python -m src.pair_construction` | `.venv` | `data/embeddings/pairs_{train,val,test}.csv` |
+| 4. Model training and tuning | `04_model_training_tuning.ipynb` (*TODO*) | `.venv` | (*TODO*) |
+| 5. Evaluation | `05_evaluation.ipynb` (*TODO*) | `.venv` | (*TODO*) |
+
+Each step has a notebook in `notebooks/` that explains it and checks its output.
+The output formats are described in each module's docstring.
+
+### Running the tests
+
+```bash
+python -m pytest tests -v
+```
+
+Use `python -m pytest` rather than plain `pytest`, so that `src` can be imported.
+Tests that need data files you haven't created yet are skipped, not failed.
 
 ## Branching workflow
 
 - `main` is always runnable. No direct pushes; changes go through Pull Requests.
 - Create a branch per task: `feature/<short-description>` or `fix/<short-description>`.
 - At least one teammate reviews each PR before merge.
-- Clear notebook outputs before committing unless the output is the deliverable.
+- Notebook outputs are stripped automatically on commit (`nbstripout --install`, see Setup).
+  Save figures you want to keep to `results/figures/` instead.
 
 ## References
 
