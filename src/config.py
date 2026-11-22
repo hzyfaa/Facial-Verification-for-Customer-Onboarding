@@ -19,12 +19,16 @@ EMBEDDINGS_DIR = DATA_DIR / "embeddings"
 RESULTS_DIR = ROOT_DIR / "results"
 FIGURES_DIR = RESULTS_DIR / "figures"
 METRICS_DIR = RESULTS_DIR / "metrics"
+# split names, as used in the "split" column of faces_clean.csv
+SPLITS = ("train", "val", "test")
 
 # --- files passed between pipeline steps ---
 # written by data preparation
 FACES_CSV = PROCESSED_DIR / "faces_clean.csv"
 # written by feature extraction
 EMBEDDINGS_FILE = EMBEDDINGS_DIR / "embeddings.npy"
+# written by pair construction (one file per split)
+PAIRS_FILES = {split: EMBEDDINGS_DIR / f"pairs_{split}.csv" for split in SPLITS}
 
 # One seed for everything (splits, pair sampling, models)
 RANDOM_SEED = 42
@@ -48,3 +52,6 @@ PRETRAINED_WEIGHTS = "vggface2"
 
 # images embedded at a time (lower it if you run out of memory).
 EMBEDDING_BATCH_SIZE = 64
+
+# pairs per split: half same-person, half different-person
+N_PAIRS = {"train": 20000, "val": 5000, "test": 5000}
