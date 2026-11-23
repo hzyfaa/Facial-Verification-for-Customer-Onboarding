@@ -29,6 +29,8 @@ FACES_CSV = PROCESSED_DIR / "faces_clean.csv"
 EMBEDDINGS_FILE = EMBEDDINGS_DIR / "embeddings.npy"
 # written by pair construction (one file per split)
 PAIRS_FILES = {split: EMBEDDINGS_DIR / f"pairs_{split}.csv" for split in SPLITS}
+# zips written by shared data packaging
+SHARED_DIR = DATA_DIR / "shared"
 
 # One seed for everything (splits, pair sampling, models)
 RANDOM_SEED = 42
