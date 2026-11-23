@@ -78,11 +78,43 @@ the wrong kernel is selected. Don't install torch into `.venv`.
 
 ## Getting the data
 
-Image data is not stored in this repository (too large for GitHub). It is downloaded
-automatically from Kaggle using the
-[CASIA-WebFace dataset](https://www.kaggle.com/datasets/debarghamitraroy/casia-webface).
+Data is not stored in this repository (too large for GitHub). There are two ways to get it.
 
-### 1. Set up your Kaggle API token (one time per computer)
+### Option A: download the shared data
+
+The pipeline's outputs (`faces_clean.csv`, `embeddings.npy` and the three pair files) are shared
+as one zip in the team Google Drive folder, under `shared-data/`. 
+
+Everyone using the same files keeps model results comparable. 
+You don't need a Kaggle token or the feature extraction environment.
+
+1. Download the newest `faceverif-data-YYYY-MM-DD.zip` from `shared-data/`.
+2. From the repository root, with `.venv` active, run:
+   ```bash
+   python -m src.shared_data unpack <path to the downloaded zip>
+   ```
+   This puts every file in the right place and checks they are complete and consistent. Expect:
+   ```
+   Extracted 5 files from faceverif-data-YYYY-MM-DD.zip
+   Check passed: all data files present and consistent
+   ```
+3. Optional tests:
+   - Run: `python -m pytest tests -v`. This checks every rule of the pair files.
+
+Don't extract the zip by hand. On Windows, "Extract All" adds an extra folder, so the files end up
+in the wrong place.
+
+**Updating the data:** if data preparation, feature extraction or pair construction is ever
+rerun, create a new zip with `python -m src.shared_data pack`. Upload it to `shared-data/`, and move the
+old zip into `shared-data/old/`.
+
+### Option B: rebuild everything from Kaggle
+
+Download the [CASIA-WebFace dataset](https://www.kaggle.com/datasets/debarghamitraroy/casia-webface)
+and run every step yourself. Steps 1 and 2 below cover data preparation. After that, run feature
+extraction and pair construction as described in [How to run](#how-to-run).
+
+#### 1. Set up your Kaggle API token (one time per computer)
 
 1. Create a free account at [kaggle.com](https://www.kaggle.com).
 2. Go to **Settings → API → Create New Token** and copy the token.
@@ -107,7 +139,7 @@ automatically from Kaggle using the
 
    Each team member uses their **own** token. Never commit a token to the repo.
 
-### 2. Download the dataset
+#### 2. Download the dataset
 
 From the repository root, with your virtual environment active:
 
@@ -135,6 +167,18 @@ Run these steps in order, from the repository root. Each step reads the previous
 
 Each step has a notebook in `notebooks/` that explains it and checks its output.
 The output formats are described in each module's docstring.
+
+### Packaging the dataset for the submission
+
+Run:
+
+```bash
+python -m src.shared_data pack --with-images
+```
+
+to create `data/shared/faceverif-dropbox-YYYY-MM-DD.zip`. This includes shared data files plus the 20,000 face
+images listed in `faces_clean.csv`. With it, feature extraction and pair construction can be rerun
+without a Kaggle account.
 
 ### Running the tests
 
