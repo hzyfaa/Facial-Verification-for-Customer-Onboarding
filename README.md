@@ -9,7 +9,7 @@ against an existing photo during KYC onboarding.
 
 | Member | Role / Main responsibilities |
 |---|---|
-| Huzayfa Abid | TBD |
+| Huzayfa Abid | Repo setup, feature extraction, pair construction, SVM |
 | Dylan Bowersock | TBD |
 | Varsy Gevorkyan | Data: dataset sourcing, cleaning, EDA |
 | Eric Godin | TBD |
@@ -19,19 +19,20 @@ against an existing photo during KYC onboarding.
 
 ```
 .
-├── data/
-│   ├── raw/            # Original downloaded images (NOT committed — see below)
-│   ├── interim/        # Dataset index and duplicate reports from data prep (NOT committed)
-│   ├── processed/      # Cleaned / cropped images (NOT committed)
-│   └── embeddings/     # Saved embeddings + pair files (small; may be committed)
-├── notebooks/          # Numbered notebooks that run the workflow in order
-├── src/                # Reusable Python modules imported by the notebooks
-├── tests/              # Quick sanity tests (e.g., no identity leakage between splits)
+├── data/               # NOT committed (too large for GitHub, see "Getting the data")
+│   ├── raw/            # Original CASIA-WebFace download
+│   ├── interim/        # Dataset index and duplicate reports from data prep
+│   ├── processed/      # faces_clean.csv and the 1,000-person image subset
+│   └── embeddings/     # embeddings.npy and pairs_{train,val,test}.csv
+├── notebooks/          # One notebook per step that explains it and checks its output
+├── src/                # Pipeline code, one module per step (run with python -m src.<module>)
+├── tests/              # Automated checks
 ├── results/
 │   ├── figures/        # ROC curves, confusion matrices, threshold plots
 │   └── metrics/        # CSV/JSON tables of final results
 ├── reports/            # Proposal, final group report, reflections (PDFs)
 ├── docs/               # Meeting notes, decisions log, task distribution
+├── environment-embeddings.yml
 ├── requirements.txt
 └── README.md
 ```
@@ -42,8 +43,8 @@ There are two environments:
 
 | Environment | Used for | Install |
 |---|---|---|
-| `requirements.txt` | Pair construction, model training, evaluation (everyone) | `pip install -r requirements.txt` (on Colab, once per session) |
-| `environment-embeddings.yml` | Feature extraction only (one person runs it once) | `conda env create -f environment-embeddings.yml` |
+| `requirements.txt` (`.venv`) | Data preparation, pair construction, model training, evaluation (everyone) | `pip install -r requirements.txt` (on Colab, once per session) |
+| `environment-embeddings.yml` (`faceverif-emb`) | Feature extraction (only needed to rerun it) | see below |
 
 ```bash
 git clone https://github.com/hzyfaa/Facial-Verification-for-Customer-Onboarding.git
@@ -54,13 +55,66 @@ pip install -r requirements.txt
 nbstripout --install             # run once per clone
 ```
 
+`nbstripout --install` removes notebook outputs automatically when you commit,
+so personal paths and large outputs never reach the repo.
+
+### Feature extraction environment (only to rerun feature extraction)
+
+Feature extraction needs PyTorch and facenet-pytorch, which require specific older package
+versions, so they live in a separate conda environment:
+
+```bash
+conda env create -f environment-embeddings.yml
+conda activate faceverif-emb
+python -m ipykernel install --user --name faceverif-emb --display-name "Python (faceverif-emb)"
+conda deactivate
+```
+
+The `ipykernel` line makes the environment selectable as a notebook kernel.
+
+**Notebook kernels:** `02_feature_extraction.ipynb` uses **Python (faceverif-emb)**.
+Every other notebook uses **`.venv`**. If a notebook says `No module named 'torch'`,
+the wrong kernel is selected. Don't install torch into `.venv`.
+
 ## Getting the data
 
-Image data is not stored in this repository (too large for GitHub). It is downloaded
-automatically from Kaggle using the
-[CASIA-WebFace dataset](https://www.kaggle.com/datasets/debarghamitraroy/casia-webface).
+Data is not stored in this repository (too large for GitHub). There are two ways to get it.
 
-### 1. Set up your Kaggle API token (one time per computer)
+### Option A: download the shared data
+
+The pipeline's outputs (`faces_clean.csv`, `embeddings.npy` and the three pair files) are shared
+as one zip in the team Google Drive folder, under `shared-data/`. 
+
+Everyone using the same files keeps model results comparable. 
+You don't need a Kaggle token or the feature extraction environment.
+
+1. Download the newest `faceverif-data-YYYY-MM-DD.zip` from `shared-data/`.
+2. From the repository root, with `.venv` active, run:
+   ```bash
+   python -m src.shared_data unpack <path to the downloaded zip>
+   ```
+   This puts every file in the right place and checks they are complete and consistent. Expect:
+   ```
+   Extracted 5 files from faceverif-data-YYYY-MM-DD.zip
+   Check passed: all data files present and consistent
+   ```
+3. Optional tests:
+   - Run: `python -m pytest tests -v`. This checks every rule of the pair files.
+
+Don't extract the zip by hand. On Windows, "Extract All" adds an extra folder, so the files end up
+in the wrong place.
+
+**Updating the data:** if data preparation, feature extraction or pair construction is ever
+rerun, create a new zip with `python -m src.shared_data pack`. Upload it to `shared-data/`, and move the
+old zip into `shared-data/old/`.
+
+### Option B: rebuild everything from Kaggle
+
+Download the [CASIA-WebFace dataset](https://www.kaggle.com/datasets/debarghamitraroy/casia-webface)
+and run every step yourself. Steps 1 and 2 below cover data preparation. After that, run feature
+extraction and pair construction as described in [How to run](#how-to-run).
+
+#### 1. Set up your Kaggle API token (one time per computer)
 
 1. Create a free account at [kaggle.com](https://www.kaggle.com).
 2. Go to **Settings → API → Create New Token** and copy the token.
@@ -85,7 +139,7 @@ automatically from Kaggle using the
 
    Each team member uses their **own** token. Never commit a token to the repo.
 
-### 2. Download the dataset
+#### 2. Download the dataset
 
 From the repository root, with your virtual environment active:
 
@@ -101,22 +155,47 @@ The crops are 112x112, so they are resized to 160x160 at the embedding step.
 
 ## How to run
 
-Run these steps in the following order (from the repository root):
+Run these steps in order, from the repository root. Each step reads the previous step's output.
 
-| Step | Purpose |
-|---|---|
-| `python -m src.data_preparation` | Download the dataset, extract the subset, remove duplicates, check crops, split identities (train/val/test), save `data/processed/faces_clean.csv` |
-| `02_feature_extraction.ipynb` | Compute 512-d embeddings (slow step; results cached) |
-| `03_pair_construction.ipynb` | Build balanced matching / non-matching pairs |
-| `04_model_training_tuning.ipynb` | Train and tune all models on train/val |
-| `05_evaluation.ipynb` | Final test-set evaluation, thresholds, figures |
+| Step | Command | Environment | Output |
+|---|---|---|---|
+| 1. Data preparation | `python -m src.data_preparation` | `.venv` | `data/processed/faces_clean.csv` + image subset |
+| 2. Feature extraction | `python -m src.feature_extraction` | `faceverif-emb` | `data/embeddings/embeddings.npy` |
+| 3. Pair construction | `python -m src.pair_construction` | `.venv` | `data/embeddings/pairs_{train,val,test}.csv` |
+| 4. Model training and tuning | `04_model_training_tuning.ipynb` (*TODO*) | `.venv` | (*TODO*) |
+| 5. Evaluation | `05_evaluation.ipynb` (*TODO*) | `.venv` | (*TODO*) |
+
+Each step has a notebook in `notebooks/` that explains it and checks its output.
+The output formats are described in each module's docstring.
+
+### Packaging the dataset for the submission
+
+Run:
+
+```bash
+python -m src.shared_data pack --with-images
+```
+
+to create `data/shared/faceverif-dropbox-YYYY-MM-DD.zip`. This includes shared data files plus the 20,000 face
+images listed in `faces_clean.csv`. With it, feature extraction and pair construction can be rerun
+without a Kaggle account.
+
+### Running the tests
+
+```bash
+python -m pytest tests -v
+```
+
+Use `python -m pytest` rather than plain `pytest`, so that `src` can be imported.
+Tests that need data files you haven't created yet are skipped, not failed.
 
 ## Branching workflow
 
 - `main` is always runnable. No direct pushes; changes go through Pull Requests.
 - Create a branch per task: `feature/<short-description>` or `fix/<short-description>`.
 - At least one teammate reviews each PR before merge.
-- Clear notebook outputs before committing unless the output is the deliverable.
+- Notebook outputs are stripped automatically on commit (`nbstripout --install`, see Setup).
+  Save figures you want to keep to `results/figures/` instead.
 
 ## References
 

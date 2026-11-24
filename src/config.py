@@ -1,6 +1,8 @@
-"""Central configuration: paths and constants shared by every notebook.
+"""
+Central configuration: paths and constants shared by every notebook.
 
-everyone uses the same splits, random seed, and folder locations, which keeps results reproducible.
+Everyone uses the same splits, random seed, and folder locations,
+which keeps results reproducible.
 """
 
 from pathlib import Path
@@ -17,6 +19,18 @@ EMBEDDINGS_DIR = DATA_DIR / "embeddings"
 RESULTS_DIR = ROOT_DIR / "results"
 FIGURES_DIR = RESULTS_DIR / "figures"
 METRICS_DIR = RESULTS_DIR / "metrics"
+# split names, as used in the "split" column of faces_clean.csv
+SPLITS = ("train", "val", "test")
+
+# --- files passed between pipeline steps ---
+# written by data preparation
+FACES_CSV = PROCESSED_DIR / "faces_clean.csv"
+# written by feature extraction
+EMBEDDINGS_FILE = EMBEDDINGS_DIR / "embeddings.npy"
+# written by pair construction (one file per split)
+PAIRS_FILES = {split: EMBEDDINGS_DIR / f"pairs_{split}.csv" for split in SPLITS}
+# zips written by shared data packaging
+SHARED_DIR = DATA_DIR / "shared"
 
 # One seed for everything (splits, pair sampling, models)
 RANDOM_SEED = 42
@@ -28,5 +42,18 @@ TRAIN_FRAC, VAL_FRAC, TEST_FRAC = 0.70, 0.15, 0.15
 N_IDENTITIES = 1000
 IMAGES_PER_IDENTITY = 20
 
-IMAGE_SIZE = 160  # InceptionResNetV1 expects 160x160 face crops
+# face images and embeddings
+# InceptionResNetV1 expects 160x160
+# CASIA crops are 112x112 and are resized when embedding
+IMAGE_SIZE = 160
 EMBEDDING_DIM = 512
+
+# pretrained weights for the frozen feature extractor.
+# * Must stay "vggface2"
+PRETRAINED_WEIGHTS = "vggface2"
+
+# images embedded at a time (lower it if you run out of memory).
+EMBEDDING_BATCH_SIZE = 64
+
+# pairs per split: half same-person, half different-person
+N_PAIRS = {"train": 20000, "val": 5000, "test": 5000}
