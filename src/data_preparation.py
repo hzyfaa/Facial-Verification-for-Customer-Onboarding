@@ -15,7 +15,7 @@ Other modules can reuse the functions: from src.data_preparation import load_fac
 
 import struct
 import sys
-from src.config import IMAGE_SIZE, INTERIM_DIR, PROCESSED_DIR, RAW_DIR
+from src.config import IMAGE_SIZE, INTERIM_DIR, PROCESSED_DIR, RAW_DIR, FACES_CSV
 from src.config import IMAGES_PER_IDENTITY, N_IDENTITIES, RANDOM_SEED
 from src.config import TRAIN_FRAC, VAL_FRAC
 from src.config import ROOT_DIR as PROJECT_ROOT
@@ -33,7 +33,6 @@ DATASET_DIR = RAW_DIR / "casia-webface"
 INDEX_FILE = INTERIM_DIR / "casia_index.csv"
 CONFLICTS_FILE = INTERIM_DIR / "cross_person_duplicates.csv"
 SUBSET_DIR = PROCESSED_DIR / "casia_subset"
-OUTPUT_FILE = PROCESSED_DIR / "faces_clean.csv"
 
 # Extra people/images extracted so duplicates and dropped files can be replaced
 SPARE_IDENTITIES = 20
@@ -324,15 +323,15 @@ def main():
     df["label_id"] = df["label"].astype("category").cat.codes  # after all removals
     df = split_identities(df)
 
-    OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
-    df.to_csv(OUTPUT_FILE, index=False)
+    FACES_CSV.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(FACES_CSV, index=False)
 
     print("Clean:", len(df), "images of", df["label"].nunique(), "people")
     print("Images per person:", df.groupby("label").size().unique())
     print("People per split:\n", df.groupby("split")["label"].nunique())
     print("Sizes:\n", df[["width", "height"]].value_counts())
     print("Modes:\n", df["mode"].value_counts())
-    print("Saved to", OUTPUT_FILE.relative_to(PROJECT_ROOT))
+    print("Saved to", FACES_CSV.relative_to(PROJECT_ROOT))
 
 
 if __name__ == "__main__":
