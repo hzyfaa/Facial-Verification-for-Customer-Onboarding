@@ -31,6 +31,16 @@ EMBEDDINGS_FILE = EMBEDDINGS_DIR / "embeddings.npy"
 PAIRS_FILES = {split: EMBEDDINGS_DIR / f"pairs_{split}.csv" for split in SPLITS}
 # zips written by shared data packaging
 SHARED_DIR = DATA_DIR / "shared"
+# written by each model notebook, read by the comparison and threshold notebooks
+# one file per model per split: <model>_<split>.csv
+PREDICTIONS_DIR = RESULTS_DIR / "predictions"
+
+# model names used in prediction file names
+MODEL_NAMES = ("cosine", "logreg", "svm", "rf")
+
+# splits that model scores are saved for
+# val: tuning thresholds, test: final results
+PREDICTION_SPLITS = ("val", "test")
 
 # One seed for everything (splits, pair sampling, models)
 RANDOM_SEED = 42

@@ -7,13 +7,44 @@ in the main README).
 |---|---|---|
 | `02_feature_extraction.ipynb` | Feature extraction | Python (faceverif-emb) |
 | `03_pair_construction.ipynb` | Pair construction | `.venv` |
-| `04_model_training_tuning.ipynb` | Model training and tuning (planned) | `.venv` |
-| `05_evaluation.ipynb` | Final evaluation (planned) | `.venv` |
+| `04_logistic_regression.ipynb` | Logistic regression + cosine baseline | `.venv` |
+| `05_svm.ipynb` | SVM (RBF) (planned) | `.venv` |
+| `06_random_forest.ipynb` | Random Forest (planned) | `.venv` |
+| `07_model_comparison.ipynb` | Metrics and ROC curves for all models (planned) | `.venv` |
+| `08_two_threshold_analysis.ipynb` | Accept / review / reject trade-off (planned) | `.venv` |
 
 Data preparation has no notebook. It runs as `python -m src.data_preparation`.
 
 Each notebook should:
-- begin with a short markdown cell stating what it does, what it needs as input,
+- begin with a short Markdown cell stating what it does, what it needs as input,
   and what it produces as output
 - start with the standard setup cell (copy it from an existing notebook), which makes
   `src/` importable from any folder and reloads `src/` changes automatically
+
+## Model notebooks
+
+Model notebooks load their inputs and save their scores with `src/model_data.py`.
+This way every model uses the same features, and the comparison notebooks can read
+every model's results the same way.
+
+```
+from src.model_data import load_pair_features, save_predictions
+
+X_train, y_train = load_pair_features("train")
+X_val, y_val = load_pair_features("val")
+X_test, y_test = load_pair_features("test")
+
+# tune on validation, then save the final model's scores
+save_predictions("svm", "val", val_scores)
+save_predictions("svm", "test", test_scores)
+```
+
+- Model names: `cosine`, `logreg`, `svm`, `rf` (`MODEL_NAMES` in `src/config.py`).
+- Scores: one per pair, where higher means more likely the same person,
+  e.g. `model.predict_proba(X)[:, 1]` or `model.decision_function(X)`, not `model.predict(X)`.
+- Save validation and test scores only. Thresholds are chosen on validation.
+  Test is for final results.
+- Use validation metrics to tune your model. Final test metrics for all models are
+  computed in `07_model_comparison.ipynb`, so every model is measured the same way.
+- Commit your files in `results/predictions/`, and run `python -m pytest tests -v`
+  before opening a pull request.

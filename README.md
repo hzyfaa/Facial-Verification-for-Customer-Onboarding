@@ -9,11 +9,13 @@ against an existing photo during KYC onboarding.
 
 | Member | Role / Main responsibilities |
 |---|---|
-| Huzayfa Abid | Repo setup, feature extraction, pair construction, SVM |
-| Dylan Bowersock | TBD |
+| Huzayfa Abid | Repo setup, Feature extraction (embeddings), Pair construction |
+| Dylan Bowersock | Logistic Regression + cosine baseline |
 | Varsy Gevorkyan | Data: dataset sourcing, cleaning, EDA |
 | Eric Godin | TBD |
 | Zainulabdeen Jelani | TBD |
+
+*TODO: SVM (RBF), Random Forest, Two-threshold analysis, Evaluation & visualizations, Group report PDF, Video presentation*
 
 ## Repository structure
 
@@ -28,10 +30,11 @@ against an existing photo during KYC onboarding.
 ├── src/                # Pipeline code, one module per step (run with python -m src.<module>)
 ├── tests/              # Automated checks
 ├── results/
+│   ├── predictions/    # Each model's scores: <model>_<split>.csv (see src/model_data.py)
 │   ├── figures/        # ROC curves, confusion matrices, threshold plots
 │   └── metrics/        # CSV/JSON tables of final results
 ├── reports/            # Proposal, final group report, reflections (PDFs)
-├── docs/               # Meeting notes, decisions log, task distribution
+├── docs/               # Meeting notes, decisions log
 ├── environment-embeddings.yml
 ├── requirements.txt
 └── README.md
@@ -162,11 +165,16 @@ Run these steps in order, from the repository root. Each step reads the previous
 | 1. Data preparation | `python -m src.data_preparation` | `.venv` | `data/processed/faces_clean.csv` + image subset |
 | 2. Feature extraction | `python -m src.feature_extraction` | `faceverif-emb` | `data/embeddings/embeddings.npy` |
 | 3. Pair construction | `python -m src.pair_construction` | `.venv` | `data/embeddings/pairs_{train,val,test}.csv` |
-| 4. Model training and tuning | `04_model_training_tuning.ipynb` (*TODO*) | `.venv` | (*TODO*) |
-| 5. Evaluation | `05_evaluation.ipynb` (*TODO*) | `.venv` | (*TODO*) |
+| 4. Logistic regression + cosine baseline | `04_logistic_regression.ipynb` | `.venv` | `results/predictions/{logreg,cosine}_{val,test}.csv` |
+| 5. SVM (RBF) | `05_svm.ipynb` (planned) | `.venv` | `results/predictions/svm_{val,test}.csv` |
+| 6. Random Forest | `06_random_forest.ipynb` (planned) | `.venv` | `results/predictions/rf_{val,test}.csv` |
+| 7. Model comparison | `07_model_comparison.ipynb` (planned) | `.venv` | `results/figures/`, `results/metrics/` |
+| 8. Two-threshold analysis | `08_two_threshold_analysis.ipynb` (planned) | `.venv` | `results/figures/`, `results/metrics/` |
 
 Each step has a notebook in `notebooks/` that explains it and checks its output.
-The output formats are described in each module's docstring.
+The output formats are described in each module's docstring.  
+Steps 4 to 8 are notebooks. Model notebooks load their inputs and save their scores
+with `src/model_data.py` (see `notebooks/README.md`).
 
 ### Packaging the dataset for the submission
 
