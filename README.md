@@ -12,10 +12,10 @@ against an existing photo during KYC onboarding.
 | Huzayfa Abid | Repo setup, Feature extraction (embeddings), Pair construction |
 | Dylan Bowersock | Logistic Regression + cosine baseline |
 | Varsy Gevorkyan | Data: dataset sourcing, cleaning, EDA |
-| Eric Godin | TBD |
+| Eric Godin | SVM (RBF) |
 | Zainulabdeen Jelani | TBD |
 
-*TODO: SVM (RBF), Random Forest, Two-threshold analysis, Evaluation & visualizations, Group report PDF, Video presentation*
+*TODO: Random Forest, Two-threshold analysis, Evaluation & visualizations, Group report PDF, Video presentation*
 
 ## Repository structure
 
@@ -166,7 +166,7 @@ Run these steps in order, from the repository root. Each step reads the previous
 | 2. Feature extraction | `python -m src.feature_extraction` | `faceverif-emb` | `data/embeddings/embeddings.npy` |
 | 3. Pair construction | `python -m src.pair_construction` | `.venv` | `data/embeddings/pairs_{train,val,test}.csv` |
 | 4. Logistic regression + cosine baseline | `04_logistic_regression.ipynb` | `.venv` | `results/predictions/{logreg,cosine}_{val,test}.csv` |
-| 5. SVM (RBF) | `05_svm.ipynb` (planned) | `.venv` | `results/predictions/svm_{val,test}.csv` |
+| 5. SVM (RBF) | `05_svm.ipynb` | `.venv` | `results/predictions/svm_{val,test}.csv` |
 | 6. Random Forest | `06_random_forest.ipynb` (planned) | `.venv` | `results/predictions/rf_{val,test}.csv` |
 | 7. Model comparison | `07_model_comparison.ipynb` (planned) | `.venv` | `results/figures/`, `results/metrics/` |
 | 8. Two-threshold analysis | `08_two_threshold_analysis.ipynb` (planned) | `.venv` | `results/figures/`, `results/metrics/` |
