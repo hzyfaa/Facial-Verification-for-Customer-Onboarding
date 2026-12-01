@@ -1,0 +1,9 @@
+max_depth,min_samples_leaf,n_estimators,random_seed,validation_roc_auc,is_baseline,selected
+unlimited,1,100,42,0.96012592,True,False
+unlimited,1,300,42,0.96111304,False,False
+unlimited,2,100,42,0.9575989599999999,False,False
+unlimited,2,300,42,0.96175192,False,False
+20,1,100,42,0.9590483200000001,False,False
+20,1,300,42,0.9623201599999999,False,False
+20,2,100,42,0.95939696,False,False
+20,2,300,42,0.96232544,False,True
