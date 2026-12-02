@@ -13,9 +13,9 @@ against an existing photo during KYC onboarding.
 | Dylan Bowersock | Logistic Regression + cosine baseline |
 | Varsy Gevorkyan | Data: dataset sourcing, cleaning, EDA |
 | Eric Godin | SVM (RBF) |
-| Zainulabdeen Jelani | TBD |
+| Zainulabdeen Jelani | Random Forest |
 
-*TODO: Random Forest, Two-threshold analysis, Evaluation & visualizations, Group report PDF, Video presentation*
+*TODO: Two-threshold analysis, Evaluation & visualizations, Group report PDF, Video presentation*
 
 ## Repository structure
 
