@@ -8,7 +8,7 @@ in the main README).
 | `02_feature_extraction.ipynb` | Feature extraction | Python (faceverif-emb) |
 | `03_pair_construction.ipynb` | Pair construction | `.venv` |
 | `04_logistic_regression.ipynb` | Logistic regression + cosine baseline | `.venv` |
-| `05_svm.ipynb` | SVM (RBF) (planned) | `.venv` |
+| `05_svm.ipynb` | SVM (RBF) | `.venv` |
 | `06_random_forest.ipynb` | Random Forest tuning + validation/test score exports | `.venv` |
 | `07_model_comparison.ipynb` | Metrics and ROC curves for all models (planned) | `.venv` |
 | `08_two_threshold_analysis.ipynb` | Accept / review / reject trade-off (planned) | `.venv` |
