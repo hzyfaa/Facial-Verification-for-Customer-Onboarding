@@ -9,7 +9,7 @@ in the main README).
 | `03_pair_construction.ipynb` | Pair construction | `.venv` |
 | `04_logistic_regression.ipynb` | Logistic regression + cosine baseline | `.venv` |
 | `05_svm.ipynb` | SVM (RBF) | `.venv` |
-| `06_random_forest.ipynb` | Random Forest (planned) | `.venv` |
+| `06_random_forest.ipynb` | Random Forest tuning + validation/test score exports | `.venv` |
 | `07_model_comparison.ipynb` | Metrics and ROC curves for all models (planned) | `.venv` |
 | `08_two_threshold_analysis.ipynb` | Accept / review / reject trade-off (planned) | `.venv` |
 
@@ -22,6 +22,12 @@ Each notebook should:
   `src/` importable from any folder and reloads `src/` changes automatically
 
 ## Model notebooks
+
+`06_random_forest.ipynb` compares eight parameter combinations using validation
+ROC-AUC, records the baseline and selected parameters in `results/metrics/rf_tuning.csv`,
+and saves the selected model's validation and test scores as `rf_val.csv` and
+`rf_test.csv`. Models are fitted on training pairs only; test pairs are loaded
+after parameter selection. Final test metrics are computed in the comparison notebook.
 
 Model notebooks load their inputs and save their scores with `src/model_data.py`.
 This way every model uses the same features, and the comparison notebooks can read
