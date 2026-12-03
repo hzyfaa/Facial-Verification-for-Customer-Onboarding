@@ -10,8 +10,8 @@ in the main README).
 | `04_logistic_regression.ipynb` | Logistic regression + cosine baseline | `.venv` |
 | `05_svm.ipynb` | SVM (RBF) | `.venv` |
 | `06_random_forest.ipynb` | Random Forest tuning + validation/test score exports | `.venv` |
-| `07_model_comparison.ipynb` | Metrics and ROC curves for all models (planned) | `.venv` |
-| `08_two_threshold_analysis.ipynb` | Accept / review / reject trade-off (planned) | `.venv` |
+| `07_model_comparison.ipynb` | Test metrics, ROC curves and confusion matrices for all models | `.venv` |
+| `08_two_threshold_analysis.ipynb` | Accept / review / reject thresholds and validation/test rates | `.venv` |
 
 Data preparation has no notebook. It runs as `python -m src.data_preparation`.
 
@@ -54,3 +54,14 @@ save_predictions("svm", "test", test_scores)
   computed in `07_model_comparison.ipynb`, so every model is measured the same way.
 - Commit your files in `results/predictions/`, and run `python -m pytest tests -v`
   before opening a pull request.
+
+## Evaluation notebooks
+
+Run notebooks 07 and 08 in `.venv` after notebooks 04 to 06 have saved their scores.
+Both choose thresholds on validation data and evaluate them on test data.
+
+- `07_model_comparison.ipynb` saves `results/metrics/model_comparison.csv`,
+  `results/figures/roc_curves.png` and `results/figures/confusion_matrices.png`.
+- `08_two_threshold_analysis.ipynb` saves thresholds and error/review rates in
+  `results/metrics/two_threshold_results.csv`. Validation targets are 1% FAR and
+  5% FRR; test rates may differ.

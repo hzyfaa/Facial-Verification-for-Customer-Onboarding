@@ -15,7 +15,7 @@ against an existing photo during KYC onboarding.
 | Eric Godin | SVM (RBF) |
 | Zainulabdeen Jelani | Random Forest |
 
-*TODO: Two-threshold analysis, Evaluation & visualizations, Group report PDF, Video presentation*
+*TODO: Group report PDF, Video presentation, Individual reflections, Submission dataset packaging*
 
 ## Repository structure
 
@@ -168,13 +168,21 @@ Run these steps in order, from the repository root. Each step reads the previous
 | 4. Logistic regression + cosine baseline | `04_logistic_regression.ipynb` | `.venv` | `results/predictions/{logreg,cosine}_{val,test}.csv` |
 | 5. SVM (RBF) | `05_svm.ipynb` | `.venv` | `results/predictions/svm_{val,test}.csv` |
 | 6. Random Forest | `06_random_forest.ipynb` | `.venv` | `results/predictions/rf_{val,test}.csv`, `results/metrics/rf_tuning.csv` |
-| 7. Model comparison | `07_model_comparison.ipynb` (planned) | `.venv` | `results/figures/`, `results/metrics/` |
-| 8. Two-threshold analysis | `08_two_threshold_analysis.ipynb` (planned) | `.venv` | `results/figures/`, `results/metrics/` |
+| 7. Model comparison | `07_model_comparison.ipynb` | `.venv` | `results/metrics/model_comparison.csv`, ROC curves and confusion matrices in `results/figures/` |
+| 8. Two-threshold analysis | `08_two_threshold_analysis.ipynb` | `.venv` | `results/metrics/two_threshold_results.csv` |
 
 Each step has a notebook in `notebooks/` that explains it and checks its output.
 The output formats are described in each module's docstring.  
 Steps 4 to 8 are notebooks. Model notebooks load their inputs and save their scores
 with `src/model_data.py` (see `notebooks/README.md`).
+
+### Evaluation
+
+After saving all model scores, run notebooks 07 and 08. They select thresholds on
+validation data and apply them unchanged to test data. Notebook 07 saves comparison
+metrics, ROC curves and confusion matrices. Notebook 08 saves accept/review/reject
+results, targeting 1% false acceptance and 5% false rejection on validation;
+test rates may differ. See `notebooks/README.md` for output paths.
 
 ### Packaging the dataset for the submission
 
