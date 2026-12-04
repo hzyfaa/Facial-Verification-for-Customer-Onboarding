@@ -9,13 +9,11 @@ against an existing photo during KYC onboarding.
 
 | Member | Role / Main responsibilities |
 |---|---|
-| Huzayfa Abid | Repo setup, Feature extraction (embeddings), Pair construction |
+| Huzayfa Abid | Repo setup, Feature extraction (embeddings), Pair construction, Two-threshold analysis, Evaluation |
 | Dylan Bowersock | Logistic Regression + cosine baseline |
 | Varsy Gevorkyan | Data: dataset sourcing, cleaning, EDA |
-| Eric Godin | SVM (RBF) |
-| Zainulabdeen Jelani | Random Forest |
-
-*TODO: Group report PDF, Video presentation, Individual reflections, Submission dataset packaging*
+| Eric Godin | SVM (RBF), Lead Presentation Design |
+| Zainulabdeen Jelani | Random Forest, Two-threshold analysis, Evaluation, Video Editing |
 
 ## Repository structure
 
