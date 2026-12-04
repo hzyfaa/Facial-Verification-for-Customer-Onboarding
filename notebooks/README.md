@@ -62,6 +62,7 @@ Both choose thresholds on validation data and evaluate them on test data.
 
 - `07_model_comparison.ipynb` saves `results/metrics/model_comparison.csv`,
   `results/figures/roc_curves.png` and `results/figures/confusion_matrices.png`.
-- `08_two_threshold_analysis.ipynb` saves thresholds and error/review rates in
-  `results/metrics/two_threshold_results.csv`. Validation targets are 1% FAR and
-  5% FRR; test rates may differ.
+- `08_two_threshold_analysis.ipynb` saves thresholds and error/review rates in 
+`results/metrics/two_threshold_results.csv`, the review trade-off across FAR targets 
+in `results/metrics/review_tradeoff.csv`, and `results/figures/decision_zones.png` 
+and `results/figures/review_tradeoff.png`. Validation targets are 1% FAR and 5% FRR.
