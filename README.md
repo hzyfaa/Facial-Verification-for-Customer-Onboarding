@@ -9,7 +9,7 @@ against an existing photo during KYC onboarding.
 
 | Member | Role / Main responsibilities |
 |---|---|
-| Huzayfa Abid | Repo setup, Feature extraction (embeddings), Pair construction, Two-threshold analysis, Evaluation |
+| Huzayfa Abid | Repo setup, Feature extraction (embeddings), Pair construction, Model comparison, Two-threshold analysis |
 | Dylan Bowersock | Logistic Regression + cosine baseline |
 | Varsy Gevorkyan | Data: dataset sourcing, cleaning, EDA |
 | Eric Godin | SVM (RBF), Lead Presentation Design |
@@ -167,7 +167,7 @@ Run these steps in order, from the repository root. Each step reads the previous
 | 5. SVM (RBF) | `05_svm.ipynb` | `.venv` | `results/predictions/svm_{val,test}.csv` |
 | 6. Random Forest | `06_random_forest.ipynb` | `.venv` | `results/predictions/rf_{val,test}.csv`, `results/metrics/rf_tuning.csv` |
 | 7. Model comparison | `07_model_comparison.ipynb` | `.venv` | `results/metrics/model_comparison.csv`, ROC curves and confusion matrices in `results/figures/` |
-| 8. Two-threshold analysis | `08_two_threshold_analysis.ipynb` | `.venv` | `results/metrics/two_threshold_results.csv` |
+| 8. Two-threshold analysis | `08_two_threshold_analysis.ipynb` | `.venv` | `results/metrics/{two_threshold_results,review_tradeoff}.csv`, decision zones and review trade-off figures in `results/figures/` |
 
 Each step has a notebook in `notebooks/` that explains it and checks its output.
 The output formats are described in each module's docstring.  
