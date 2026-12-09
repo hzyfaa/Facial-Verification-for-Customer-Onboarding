@@ -219,3 +219,8 @@ Tests that need data files you haven't created yet are skipped, not failed.
 4. timesler, facenet-pytorch, GitHub. https://github.com/timesler/facenet-pytorch
 
 All external code and data are cited in the notebooks where they are used.
+
+## Use of AI
+| Team Member | LLM Used | Disclosure on how AI was used | 
+| -- | -- | -- | 
+| Dylan Bowersock | CoPilot | AI was primarily used help coordinate and implement functionality from the modules used (sckit, numpy, pandas). The idea, the use of the model, and the interpretation of the results were self derived and implemeted|
