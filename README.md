@@ -48,7 +48,7 @@ There are two environments:
 
 | Environment | Used for | Install |
 |---|---|---|
-| `requirements.txt` (`.venv`) | Data preparation, pair construction, model training, evaluation (everyone) | `pip install -r requirements.txt` (on Colab, once per session) |
+| `requirements.txt` (`.venv`) | Data preparation, pair construction, model training, evaluation | `pip install -r requirements.txt` (on Colab, once per session) |
 | `environment-embeddings.yml` (`faceverif-emb`) | Feature extraction (only needed to rerun it) | see below |
 
 ```bash
@@ -57,11 +57,11 @@ cd Facial-Verification-for-Customer-Onboarding
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-nbstripout --install             # run once per clone
 ```
 
-`nbstripout --install` removes notebook outputs automatically when you commit,
-so personal paths and large outputs never reach the repo.
+Notebooks in this repository show code only. Outputs are removed automatically on commit
+(see [Development workflow](#development-workflow)). To see the outputs, open the HTML copies
+in `reports/notebooks/`, or run the notebooks yourself after getting the data.
 
 ### Feature extraction environment (only to rerun feature extraction)
 
@@ -140,7 +140,7 @@ extraction and pair construction as described in [How to run](#how-to-run).
    **Windows:** save the token as a plain text file at
    `C:\Users\<your-username>\.kaggle\access_token`.
 
-   Each team member uses their **own** token. Never commit a token to the repo.
+   Use your **own** token, and never commit it to a repository.
 
 #### 2. Download the dataset
 
@@ -206,13 +206,12 @@ python -m pytest tests -v
 Use `python -m pytest` rather than plain `pytest`, so that `src` can be imported.
 Tests that need data files you haven't created yet are skipped, not failed.
 
-## Branching workflow
+## Development workflow
 
-- `main` is always runnable. No direct pushes; changes go through Pull Requests.
-- Create a branch per task: `feature/<short-description>` or `fix/<short-description>`.
-- At least one teammate reviews each PR before merge.
-- Notebook outputs are stripped automatically on commit (`nbstripout --install`, see Setup).
-  Save figures you want to keep to `results/figures/` instead.
+- Each task was developed on its own branch (e.g. `feature/<short-description>`) and merged
+  into `main` through a pull request, which teammates reviewed.
+- Notebook outputs were stripped automatically on commit with `nbstripout` (`nbstripout --install`,
+  once per clone), so figures worth keeping were saved to `results/figures/`.
 
 ## References
 
