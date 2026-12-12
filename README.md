@@ -215,12 +215,11 @@ Tests that need data files you haven't created yet are skipped, not failed.
 
 ## References
 
-1. FINTRAC, "Methods to verify the identity of persons and entities."
-2. Yi et al., CASIA-WebFace, Kaggle.
-3. V. Patel, "Face Recognition Dataset," Kaggle, 2021.
+1. FINTRAC, "Methods to verify the identity of persons and entities." https://fintrac-canafe.canada.ca/guidance-directives/client-clientele/Guide11/11-eng
+2. Yi et al., CASIA-WebFace, Kaggle. https://www.kaggle.com/datasets/debarghamitraroy/casia-webface
+3. Cao et al., "VGGFace2: A dataset for recognising faces across pose and age," 2018. (Dataset the pretrained weights were trained on.)
 4. timesler, facenet-pytorch, GitHub. https://github.com/timesler/facenet-pytorch
-
-All external code and data are cited in the notebooks where they are used.
+   (pretrained InceptionResNetV1 with VGGFace2 weights, `src/feature_extraction.py`)
 
 ## Use of AI
 | Team Member | LLM Used | Disclosure on how AI was used | 
