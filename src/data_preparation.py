@@ -181,7 +181,7 @@ def load_faces_df() -> pd.DataFrame:
 
 
 def add_image_info(df: pd.DataFrame) -> pd.DataFrame:
-    """Record size and mode so you can confirm the crops are 160x160 RGB."""
+    """Record size and mode so you can confirm the dataset's native crop size (112x112) and are RGB."""
 
     def info(path):
         with Image.open(PROJECT_ROOT / path) as img:
@@ -278,6 +278,14 @@ def contact_sheet(df: pd.DataFrame, label: str, n: int = 120, cols: int = 12) ->
 
 
 def main():
+    """
+    Run data preparation.
+
+    Downloads CASIA-WebFace (first run only), removes reviewed and duplicate images,
+    stops if the same image is filed under two people, takes the seeded subset,
+    checks the crops, splits people into train / val / test, and saves
+    data/processed/faces_clean.csv.
+    """
     num_classes, height, width = read_property(download_dataset())
     print(f"CASIA-WebFace: {num_classes} people, native crop size {width}x{height}")
 

@@ -25,16 +25,18 @@ against an existing photo during KYC onboarding.
 │   ├── raw/            # Original CASIA-WebFace download
 │   ├── interim/        # Dataset index and duplicate reports from data prep
 │   ├── processed/      # faces_clean.csv and the 1,000-person image subset
-│   └── embeddings/     # embeddings.npy and pairs_{train,val,test}.csv
+│   ├── embeddings/     # embeddings.npy and pairs_{train,val,test}.csv
+│   └── shared/         # Dataset zips made by src.shared_data
 ├── notebooks/          # One notebook per step that explains it and checks its output
 ├── src/                # Pipeline code, one module per step (run with python -m src.<module>)
-├── tests/              # Automated checks
+├── tests/              # Automated checks (pytest)
 ├── results/
 │   ├── predictions/    # Each model's scores: <model>_<split>.csv (see src/model_data.py)
-│   ├── figures/        # ROC curves, confusion matrices, threshold plots
-│   └── metrics/        # CSV/JSON tables of final results
-├── reports/            # Proposal, final group report, reflections (PDFs)
-├── docs/               # Meeting notes, decisions log
+│   ├── figures/        # ROC curves, confusion matrices, decision zones, review trade-off
+│   └── metrics/        # CSV tables of final results
+├── reports/            # Final group report (PDF)
+│   └── notebooks/      # Executed copies of the notebooks, with outputs (HTML)
+├── docs/               # Decisions log (decisions and deviations from the proposal)
 ├── environment-embeddings.yml
 ├── requirements.txt
 └── README.md
@@ -46,20 +48,22 @@ There are two environments:
 
 | Environment | Used for | Install |
 |---|---|---|
-| `requirements.txt` (`.venv`) | Data preparation, pair construction, model training, evaluation (everyone) | `pip install -r requirements.txt` (on Colab, once per session) |
+| `requirements.txt` (`.venv`) | Data preparation, pair construction, model training, evaluation | `pip install -r requirements.txt` (on Colab, once per session) |
 | `environment-embeddings.yml` (`faceverif-emb`) | Feature extraction (only needed to rerun it) | see below |
+
+Requires Python 3.10–3.12 (the pinned NumPy 1.x has no builds for Python 3.13 or newer).
 
 ```bash
 git clone https://github.com/hzyfaa/Facial-Verification-for-Customer-Onboarding.git
 cd Facial-Verification-for-Customer-Onboarding
-python -m venv .venv
+python3 -m venv .venv            # Windows: python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-nbstripout --install             # run once per clone
 ```
 
-`nbstripout --install` removes notebook outputs automatically when you commit,
-so personal paths and large outputs never reach the repo.
+Notebooks in this repository show code only. Outputs are removed automatically on commit
+(see [Development workflow](#development-workflow)). To see the outputs, open the HTML copies
+in `reports/notebooks/`, or run the notebooks yourself after getting the data.
 
 ### Feature extraction environment (only to rerun feature extraction)
 
@@ -83,33 +87,31 @@ the wrong kernel is selected. Don't install torch into `.venv`.
 
 Data is not stored in this repository (too large for GitHub). There are two ways to get it.
 
-### Option A: download the shared data
+### Option A: download the shared dataset used in this project (recommended)
 
-The pipeline's outputs (`faces_clean.csv`, `embeddings.npy` and the three pair files) are shared
-as one zip in the team Google Drive folder, under `shared-data/`. 
+The data used for all results in this repository is attached to the
+[latest release](https://github.com/hzyfaa/Facial-Verification-for-Customer-Onboarding/releases/latest)
+as `faceverif-dropbox-2026-11-23.zip` (~150 MB). It contains the 20,000 face images
+(1,000 people x 20 images from CASIA-WebFace), `faces_clean.csv`, `embeddings.npy` and the three pair files.
 
-Everyone using the same files keeps model results comparable. 
-You don't need a Kaggle token or the feature extraction environment.
+You don't need a Kaggle account. Steps 4 to 8 in [How to run](#how-to-run) also don't need the
+feature extraction environment, because the embeddings are included.
 
-1. Download the newest `faceverif-data-YYYY-MM-DD.zip` from `shared-data/`.
+1. Download the newest `faceverif-dropbox-2026-11-23.zip` from the latest release (under **Assets**).
 2. From the repository root, with `.venv` active, run:
    ```bash
    python -m src.shared_data unpack <path to the downloaded zip>
    ```
    This puts every file in the right place and checks they are complete and consistent. Expect:
    ```
-   Extracted 5 files from faceverif-data-YYYY-MM-DD.zip
-   Check passed: all data files present and consistent
+   Extracted 20005 files from faceverif-dropbox-2026-11-23.zip
+   passed: all data files present and consistent
    ```
 3. Optional tests:
    - Run: `python -m pytest tests -v`. This checks every rule of the pair files.
 
 Don't extract the zip by hand. On Windows, "Extract All" adds an extra folder, so the files end up
 in the wrong place.
-
-**Updating the data:** if data preparation, feature extraction or pair construction is ever
-rerun, create a new zip with `python -m src.shared_data pack`. Upload it to `shared-data/`, and move the
-old zip into `shared-data/old/`.
 
 ### Option B: rebuild everything from Kaggle
 
@@ -140,7 +142,7 @@ extraction and pair construction as described in [How to run](#how-to-run).
    **Windows:** save the token as a plain text file at
    `C:\Users\<your-username>\.kaggle\access_token`.
 
-   Each team member uses their **own** token. Never commit a token to the repo.
+   Use your **own** token, and never commit it to a repository.
 
 #### 2. Download the dataset
 
@@ -192,9 +194,10 @@ Run:
 python -m src.shared_data pack --with-images
 ```
 
-to create `data/shared/faceverif-dropbox-YYYY-MM-DD.zip`. This includes shared data files plus the 20,000 face
+to create `data/shared/faceverif-dropbox-YYYY-MM-DD.zip`. This includes the data files plus the 20,000 face
 images listed in `faces_clean.csv`. With it, feature extraction and pair construction can be rerun
-without a Kaggle account.
+without a Kaggle account. The zip attached to the latest release was made this way
+(see [Getting the data](#getting-the-data)).
 
 ### Running the tests
 
@@ -205,22 +208,20 @@ python -m pytest tests -v
 Use `python -m pytest` rather than plain `pytest`, so that `src` can be imported.
 Tests that need data files you haven't created yet are skipped, not failed.
 
-## Branching workflow
+## Development workflow
 
-- `main` is always runnable. No direct pushes; changes go through Pull Requests.
-- Create a branch per task: `feature/<short-description>` or `fix/<short-description>`.
-- At least one teammate reviews each PR before merge.
-- Notebook outputs are stripped automatically on commit (`nbstripout --install`, see Setup).
-  Save figures you want to keep to `results/figures/` instead.
+- Each task was developed on its own branch (e.g. `feature/<short-description>`) and merged
+  into `main` through a pull request, which teammates reviewed.
+- Notebook outputs were stripped automatically on commit with `nbstripout` (`nbstripout --install`,
+  once per clone), so figures worth keeping were saved to `results/figures/`.
 
 ## References
 
-1. FINTRAC, "Methods to verify the identity of persons and entities."
-2. Yi et al., CASIA-WebFace, Kaggle.
-3. V. Patel, "Face Recognition Dataset," Kaggle, 2021.
+1. FINTRAC, "Methods to verify the identity of persons and entities." https://fintrac-canafe.canada.ca/guidance-directives/client-clientele/Guide11/11-eng
+2. Yi et al., CASIA-WebFace, Kaggle. https://www.kaggle.com/datasets/debarghamitraroy/casia-webface
+3. Cao et al., "VGGFace2: A dataset for recognising faces across pose and age," 2018. (Dataset the pretrained weights were trained on.)
 4. timesler, facenet-pytorch, GitHub. https://github.com/timesler/facenet-pytorch
-
-All external code and data are cited in the notebooks where they are used.
+   (pretrained InceptionResNetV1 with VGGFace2 weights, `src/feature_extraction.py`)
 
 ## Use of AI
 | Team Member | LLM Used | Disclosure on how AI was used | 
