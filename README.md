@@ -51,10 +51,12 @@ There are two environments:
 | `requirements.txt` (`.venv`) | Data preparation, pair construction, model training, evaluation | `pip install -r requirements.txt` (on Colab, once per session) |
 | `environment-embeddings.yml` (`faceverif-emb`) | Feature extraction (only needed to rerun it) | see below |
 
+Requires Python 3.10–3.12 (the pinned NumPy 1.x has no builds for Python 3.13 or newer).
+
 ```bash
 git clone https://github.com/hzyfaa/Facial-Verification-for-Customer-Onboarding.git
 cd Facial-Verification-for-Customer-Onboarding
-python -m venv .venv
+python3 -m venv .venv            # Windows: python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
