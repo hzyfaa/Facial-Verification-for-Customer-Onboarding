@@ -192,9 +192,10 @@ Run:
 python -m src.shared_data pack --with-images
 ```
 
-to create `data/shared/faceverif-dropbox-YYYY-MM-DD.zip`. This includes shared data files plus the 20,000 face
+to create `data/shared/faceverif-dropbox-YYYY-MM-DD.zip`. This includes the data files plus the 20,000 face
 images listed in `faces_clean.csv`. With it, feature extraction and pair construction can be rerun
-without a Kaggle account.
+without a Kaggle account. The zip attached to the latest release was made this way
+(see [Getting the data](#getting-the-data)).
 
 ### Running the tests
 
