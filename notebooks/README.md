@@ -3,7 +3,7 @@
 Each step's code lives in `src/` and is run from the terminal (see "How to run"
 in the main README). The notebooks explain each step and check its output.
 Outputs are stripped from the notebooks in this repository. To see them, open the
-executed HTML copies in `reports/notebooks/`.
+executed HTML copies in `reports/notebooks/`. Download a file and open it in a browser.
 
 | Notebook | Step | Kernel |
 |---|---|---|

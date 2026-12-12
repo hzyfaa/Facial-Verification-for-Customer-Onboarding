@@ -62,8 +62,8 @@ pip install -r requirements.txt
 ```
 
 Notebooks in this repository show code only. Outputs are removed automatically on commit
-(see [Development workflow](#development-workflow)). To see the outputs, open the HTML copies
-in `reports/notebooks/`, or run the notebooks yourself after getting the data.
+(see [Development workflow](#development-workflow)). To see the outputs, download the HTML copies
+in `reports/notebooks/` and open them in a browser, or run the notebooks yourself after getting the data.
 
 ### Feature extraction environment (only to rerun feature extraction)
 
