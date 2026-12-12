@@ -23,16 +23,18 @@ against an existing photo during KYC onboarding.
 │   ├── raw/            # Original CASIA-WebFace download
 │   ├── interim/        # Dataset index and duplicate reports from data prep
 │   ├── processed/      # faces_clean.csv and the 1,000-person image subset
-│   └── embeddings/     # embeddings.npy and pairs_{train,val,test}.csv
+│   ├── embeddings/     # embeddings.npy and pairs_{train,val,test}.csv
+│   └── shared/         # Dataset zips made by src.shared_data
 ├── notebooks/          # One notebook per step that explains it and checks its output
 ├── src/                # Pipeline code, one module per step (run with python -m src.<module>)
-├── tests/              # Automated checks
+├── tests/              # Automated checks (pytest)
 ├── results/
 │   ├── predictions/    # Each model's scores: <model>_<split>.csv (see src/model_data.py)
-│   ├── figures/        # ROC curves, confusion matrices, threshold plots
-│   └── metrics/        # CSV/JSON tables of final results
-├── reports/            # Proposal, final group report, reflections (PDFs)
-├── docs/               # Meeting notes, decisions log
+│   ├── figures/        # ROC curves, confusion matrices, decision zones, review trade-off
+│   └── metrics/        # CSV tables of final results
+├── reports/
+│   └── notebooks/      # Executed copies of the notebooks, with outputs (HTML)
+├── docs/               # Decisions log (decisions and deviations from the proposal)
 ├── environment-embeddings.yml
 ├── requirements.txt
 └── README.md
