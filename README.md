@@ -34,7 +34,7 @@ against an existing photo during KYC onboarding.
 │   ├── predictions/    # Each model's scores: <model>_<split>.csv (see src/model_data.py)
 │   ├── figures/        # ROC curves, confusion matrices, decision zones, review trade-off
 │   └── metrics/        # CSV tables of final results
-├── reports/
+├── reports/            # Final group report (PDF)
 │   └── notebooks/      # Executed copies of the notebooks, with outputs (HTML)
 ├── docs/               # Decisions log (decisions and deviations from the proposal)
 ├── environment-embeddings.yml
