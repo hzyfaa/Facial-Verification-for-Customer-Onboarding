@@ -85,33 +85,31 @@ the wrong kernel is selected. Don't install torch into `.venv`.
 
 Data is not stored in this repository (too large for GitHub). There are two ways to get it.
 
-### Option A: download the shared data
+### Option A: download the shared dataset used in this project (recommended)
 
-The pipeline's outputs (`faces_clean.csv`, `embeddings.npy` and the three pair files) are shared
-as one zip in the team Google Drive folder, under `shared-data/`. 
+The data used for all results in this repository is attached to the
+[latest release](https://github.com/hzyfaa/Facial-Verification-for-Customer-Onboarding/releases/latest)
+as `faceverif-dropbox-2026-11-23.zip` (~150 MB). It contains the 20,000 face images
+(1,000 people x 20 images from CASIA-WebFace), `faces_clean.csv`, `embeddings.npy` and the three pair files.
 
-Everyone using the same files keeps model results comparable. 
-You don't need a Kaggle token or the feature extraction environment.
+You don't need a Kaggle account. Steps 4 to 8 in [How to run](#how-to-run) also don't need the
+feature extraction environment, because the embeddings are included.
 
-1. Download the newest `faceverif-data-YYYY-MM-DD.zip` from `shared-data/`.
+1. Download the newest `faceverif-dropbox-2026-11-23.zip` from the latest release (under **Assets**).
 2. From the repository root, with `.venv` active, run:
    ```bash
    python -m src.shared_data unpack <path to the downloaded zip>
    ```
    This puts every file in the right place and checks they are complete and consistent. Expect:
    ```
-   Extracted 5 files from faceverif-data-YYYY-MM-DD.zip
-   Check passed: all data files present and consistent
+   Extracted 20005 files from faceverif-dropbox-2026-11-23.zip
+   passed: all data files present and consistent
    ```
 3. Optional tests:
    - Run: `python -m pytest tests -v`. This checks every rule of the pair files.
 
 Don't extract the zip by hand. On Windows, "Extract All" adds an extra folder, so the files end up
 in the wrong place.
-
-**Updating the data:** if data preparation, feature extraction or pair construction is ever
-rerun, create a new zip with `python -m src.shared_data pack`. Upload it to `shared-data/`, and move the
-old zip into `shared-data/old/`.
 
 ### Option B: rebuild everything from Kaggle
 
