@@ -5,7 +5,7 @@ images, decide whether they show the same person or different people.
 The business context is a fintech company verifying a new customer's selfie
 against an existing photo during KYC onboarding.
 
-[![View our project presentation here](path/to/your-thumbnail.png)](https://drive.google.com/file/d/1Ayn2THt_1IJM1kJiwrCwnZyKx30r8iSY/view?usp=sharing)
+[View our project presentation here](https://drive.google.com/file/d/1Ayn2THt_1IJM1kJiwrCwnZyKx30r8iSY/view?usp=sharing)
 
 ## Team
 
