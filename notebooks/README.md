@@ -1,7 +1,9 @@
 # Notebooks
 
 Each step's code lives in `src/` and is run from the terminal (see "How to run"
-in the main README). 
+in the main README). The notebooks explain each step and check its output.
+Outputs are stripped from the notebooks in this repository. To see them, open the
+executed HTML copies in `reports/notebooks/`.
 
 | Notebook | Step | Kernel |
 |---|---|---|
@@ -15,11 +17,11 @@ in the main README).
 
 Data preparation has no notebook. It runs as `python -m src.data_preparation`.
 
-Each notebook should:
-- begin with a short Markdown cell stating what it does, what it needs as input,
+Each notebook:
+- begins with a short Markdown cell stating what it does, what it needs as input,
   and what it produces as output
-- start with the standard setup cell (copy it from an existing notebook), which makes
-  `src/` importable from any folder and reloads `src/` changes automatically
+- starts with the same setup cell, which makes `src/` importable from any folder
+  and reloads `src/` changes automatically
 
 ## Model notebooks
 
@@ -48,12 +50,10 @@ save_predictions("svm", "test", test_scores)
 - Model names: `cosine`, `logreg`, `svm`, `rf` (`MODEL_NAMES` in `src/config.py`).
 - Scores: one per pair, where higher means more likely the same person,
   e.g. `model.predict_proba(X)[:, 1]` or `model.decision_function(X)`, not `model.predict(X)`.
-- Save validation and test scores only. Thresholds are chosen on validation.
-  Test is for final results.
-- Use validation metrics to tune your model. Final test metrics for all models are
+- Only validation and test scores are saved. Thresholds are chosen on validation and
+  test is used once, for final results.
+- Each model was tuned using validation metrics. Final test metrics for all models are
   computed in `07_model_comparison.ipynb`, so every model is measured the same way.
-- Commit your files in `results/predictions/`, and run `python -m pytest tests -v`
-  before opening a pull request.
 
 ## Evaluation notebooks
 
