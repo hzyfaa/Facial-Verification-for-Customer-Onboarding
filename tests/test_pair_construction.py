@@ -87,6 +87,7 @@ def test_different_person_pairs(faces, train):
 # run this test once per split: train, val and test
 @pytest.mark.parametrize("split", SPLITS)
 def test_build_split_pairs(faces, split):
+    """build_split_pairs() returns the requested number of valid pairs for each split, half of them same-person"""
     split_faces = faces[faces["split"] == split]
     pairs = build_split_pairs(split_faces, 10, np.random.default_rng(RANDOM_SEED))
 
